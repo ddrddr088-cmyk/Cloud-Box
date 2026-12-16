@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: cloudbox
+    runtime: node
+    plan: starter            # التخزين الدائم (Disk) يتطلب خطة مدفوعة
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: DATA_DIR
+        value: /var/data
+      - key: MAX_FILE_MB
+        value: 200
+      - key: ACCESS_PASSWORD     # اختياري لكنه موصى به: كلمة مرور لحماية الموقع
+        sync: false
+    disk:
+      name: cloudbox-data
+      mountPath: /var/data
+      sizeGB: 10
