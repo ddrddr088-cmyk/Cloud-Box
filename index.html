@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سحابة — تخزين الملفات</title>
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M10 21a4 4 0 0 1 .6-7.95A6 6 0 0 1 22 14.5 3.5 3.5 0 0 1 21.5 21z' fill='white'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- شاشة الدخول -->
+<section id="login" class="login hidden">
+  <form id="loginForm" class="login-card">
+    <div class="logo big"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.95A6 6 0 0 1 18 10.5 3.5 3.5 0 0 1 17.5 18z"/></svg></div>
+    <h1>مرحباً بك في سحابة</h1>
+    <p>أدخل كلمة المرور للوصول إلى ملفاتك</p>
+    <input id="loginPass" type="password" placeholder="كلمة المرور" autocomplete="current-password" required>
+    <button class="btn primary block" type="submit">دخول</button>
+    <div id="loginErr" class="err"></div>
+  </form>
+</section>
+
+<!-- التطبيق -->
+<div id="app" class="app hidden">
+  <div class="scrim" id="scrim"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.95A6 6 0 0 1 18 10.5 3.5 3.5 0 0 1 17.5 18z"/></svg></div>
+      <span>سحابة</span>
+    </div>
+    <div class="side-btns">
+      <button class="btn primary block" id="uploadBtn"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14"/></svg> رفع ملفات</button>
+      <button class="btn ghost block" id="newFolderBtn"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13h6"/></svg> مشروع / مجلد جديد</button>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button data-filter="all" class="active"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>كل الملفات</span></button>
+      <button data-filter="recent"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>الأحدث</span></button>
+      <button data-filter="starred"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>المفضلة</span></button>
+      <button data-filter="shared"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg><span>المشاركة</span></button>
+    </nav>
+
+    <div class="side-section">
+      <div class="side-head"><span>المشاريع والمجلدات</span></div>
+      <div id="tree" class="tree"></div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-head"><span>حسب النوع</span></div>
+      <nav class="nav small" id="navTypes">
+        <button data-filter="image"><i class="dot c-image"></i><span>الصور</span></button>
+        <button data-filter="video"><i class="dot c-video"></i><span>الفيديو</span></button>
+        <button data-filter="audio"><i class="dot c-audio"></i><span>الصوتيات</span></button>
+        <button data-filter="doc"><i class="dot c-doc"></i><span>المستندات</span></button>
+        <button data-filter="code"><i class="dot c-code"></i><span>الأكواد</span></button>
+        <button data-filter="archive"><i class="dot c-archive"></i><span>الأرشيف</span></button>
+      </nav>
+    </div>
+
+    <nav class="nav" id="navTrash">
+      <button data-filter="trash"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>سلة المحذوفات</span><em id="trashCount"></em></button>
+    </nav>
+
+    <div class="usage">
+      <div class="usage-top"><span>المساحة المستخدمة</span><b id="usedText">0 B</b></div>
+      <div class="stack" id="stack"></div>
+      <small id="countText">0 ملف</small>
+    </div>
+    <button class="link" id="logoutBtn" hidden>تسجيل الخروج</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu" id="menuBtn" aria-label="القائمة"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search" type="search" placeholder="ابحث في كل الملفات والمجلدات…   ( / )" autocomplete="off">
+      </div>
+      <select id="sort" aria-label="الترتيب">
+        <option value="date">الأحدث</option>
+        <option value="name">الاسم</option>
+        <option value="size">الحجم</option>
+        <option value="downloads">الأكثر تنزيلاً</option>
+      </select>
+      <div class="seg">
+        <button id="viewGrid" class="active" aria-label="شبكة"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+        <button id="viewList" aria-label="قائمة"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      </div>
+      <button class="icon-btn" id="themeBtn" aria-label="الوضع الداكن"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    </header>
+
+    <section class="content">
+      <nav class="crumbs" id="crumbs" aria-label="المسار"></nav>
+
+      <div class="dropzone" id="dropzone">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14"/></svg>
+        <div><b>اسحب الملفات وأفلتها هنا</b><span>أو اضغط للاختيار — الحد الأقصى <em id="maxMB">200</em> ميجابايت للملف</span></div>
+      </div>
+      <input id="fileInput" type="file" multiple hidden>
+
+      <div class="bulk hidden" id="bulk"></div>
+
+      <div id="foldersSec" class="hidden">
+        <div class="section-head"><h2>المجلدات</h2><span id="folderCount"></span></div>
+        <div id="folders" class="folders"></div>
+      </div>
+
+      <div class="section-head">
+        <h2 id="title">كل الملفات</h2><span id="resultCount"></span>
+        <button class="btn ghost sm" id="emptyTrashBtn" hidden>إفراغ السلة</button>
+      </div>
+      <div id="files" class="files grid"></div>
+      <div id="empty" class="empty hidden"></div>
+    </section>
+  </main>
+</div>
+
+<div id="uploads" class="uploads"></div>
+<div id="dropOverlay" class="drop-overlay hidden"><div><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14"/></svg><b>أفلت الملفات للرفع</b><span id="dropTarget"></span></div></div>
+<div id="toasts" class="toasts"></div>
+
+<script src="/util.js"></script>
+<script src="/viewer.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
